@@ -8,6 +8,21 @@ supports skills, and a pointer in `AGENTS.md` covers tools that don't.
 
 ## Quick start
 
+### Claude Code plugin (easiest)
+
+Inside Claude Code:
+
+```
+/plugin marketplace add Pawankumar9090/database-architect-skill
+/plugin install database-architect@database-architect-skill
+```
+
+Run `/reload-plugins` (or start a new session), then ask in plain words (*"analyze our database"*) or type
+`/database-architect:database-architect` followed by the request. To get the latest version later, run
+`/plugin marketplace update database-architect-skill`, then `/plugin` → **Installed** → update.
+
+### Any AI tool (installer)
+
 ```powershell
 git clone https://github.com/Pawankumar9090/database-architect-skill.git
 cd database-architect-skill

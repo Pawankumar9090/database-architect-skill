@@ -1,0 +1,13 @@
+{
+  "name": "database-architect",
+  "displayName": "Database Architect",
+  "description": "Designs new databases, audits existing schemas, reviews migrations, and gives reference schemas by project type (e-commerce, school ERP/LMS, hotel booking, inventory, multi-tenant SaaS, ledger/payments). SQL Server and PostgreSQL; EF Core, Prisma, Django, Rails, Laravel, JPA and more.",
+  "author": {
+    "name": "Pawan Kumar",
+    "url": "https://github.com/Pawankumar9090"
+  },
+  "homepage": "https://github.com/Pawankumar9090/database-architect-skill",
+  "repository": "https://github.com/Pawankumar9090/database-architect-skill",
+  "license": "MIT",
+  "keywords": ["database", "schema", "sql-server", "postgresql", "ef-core", "migrations", "data-modeling", "audit"]
+}

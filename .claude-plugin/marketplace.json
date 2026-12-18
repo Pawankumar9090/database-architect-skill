@@ -1,0 +1,17 @@
+{
+  "name": "database-architect-skill",
+  "description": "The database-architect skill: design, analyze and review databases with reference schemas from real open-source projects.",
+  "owner": {
+    "name": "Pawan Kumar",
+    "url": "https://github.com/Pawankumar9090"
+  },
+  "plugins": [
+    {
+      "name": "database-architect",
+      "source": "./",
+      "description": "Design new databases, audit existing ones, review migrations, and get reference schemas by project type.",
+      "category": "development",
+      "tags": ["database", "schema", "migrations", "sql"]
+    }
+  ]
+}
