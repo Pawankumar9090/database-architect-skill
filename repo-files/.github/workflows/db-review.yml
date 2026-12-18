@@ -1,0 +1,72 @@
+# Database PR checks: a deterministic job plus an AI review using the database-architect skill.
+# Before first use:
+#   1. Set DATA_PROJECT and STARTUP_PROJECT below to your .csproj paths, and the .NET version.
+#   2. Add the ANTHROPIC_API_KEY repository secret (or delete the ai-review job).
+#   3. Check the inputs of anthropics/claude-code-action against its README; they change between versions.
+# Not on GitHub? Port the same steps to Azure DevOps / GitLab CI.
+
+name: Database review
+
+on:
+  pull_request:
+    paths:
+      - "**/Migrations/**"
+      - "**/Configurations/**"
+      - "**/*DbContext*.cs"
+      - "docs/db/**"
+
+env:
+  DATA_PROJECT: src/MyApp.DataAccess/MyApp.DataAccess.csproj   # TODO: your project with the DbContext
+  STARTUP_PROJECT: src/MyApp.Api/MyApp.Api.csproj               # TODO: your API project
+
+jobs:
+  schema-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"   # match the repo's target framework
+
+      - name: Build
+        run: dotnet build "$STARTUP_PROJECT" -c Release
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef
+
+      - name: Model and migrations are in sync
+        run: dotnet ef migrations has-pending-model-changes --project "$DATA_PROJECT" --startup-project "$STARTUP_PROJECT"
+
+      - name: No connection strings with passwords in committed files
+        run: |
+          # Matches "Server=...;Password=..." style strings in code and config, including commented-out lines.
+          if git grep -nIiE "(server|data source|host)=[^\"]*(password|pwd)=" -- '*.cs' '*.json' '*.config'; then
+            echo "::error::Connection string with a password found. Move it to user secrets / environment variables and rotate it."
+            exit 1
+          fi
+
+  ai-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            BASE BRANCH: ${{ github.base_ref }}
+
+            Read {{SKILL_PATH}}/SKILL.md and run Mode REVIEW on this pull request's schema changes
+            (diff against origin/${{ github.base_ref }}). Apply docs/db/PROJECT_DB_RULES.md if present.
+            Do not connect to any database. Mask any secret you find.
+            Post the verdict and findings table as one PR comment with `gh pr comment`.
+          claude_args: '--allowed-tools "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"'

@@ -1,0 +1,12 @@
+---
+description: Database design, analysis and migration review (database-architect skill)
+globs: **/Migrations/**,**/Configurations/**,**/*DbContext*.cs,**/Entities/**,**/prisma/**,**/migrations/**,docs/db/**
+alwaysApply: false
+---
+
+For any database work, read `{{SKILL_PATH}}/SKILL.md` and follow the matching mode
+(DESIGN, ANALYZE, REVIEW or REFERENCE). Project overrides: `docs/db/PROJECT_DB_RULES.md`.
+
+- Never run migrations against shared or production databases.
+- Never commit connection strings or passwords.
+- If you break a rule in `{{SKILL_PATH}}/references/standards.md`, name the rule and the reason.
